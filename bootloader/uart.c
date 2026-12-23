@@ -17,15 +17,15 @@ void uart_init(void) {
     RCC_AHB1ENR |= (1U << 0);
     RCC_APB1ENR |= (1U << 17);
 
-    /* 2. Configure PA2 as Alternate Function (MODER[5:4] = 10), AF7 (USART2) */
-    GPIOA_MODER &= ~(3U << 4);
-    GPIOA_MODER |=  (2U << 4);
-    GPIOA_AFRL  &= ~(0xFU << 8);
-    GPIOA_AFRL  |=  (7U << 8);
+    /* 2. Configure PA2 (TX) and PA3 (RX) as Alternate Function (10), AF7 (USART2) */
+    GPIOA_MODER &= ~((3U << 4) | (3U << 6));
+    GPIOA_MODER |=  ((2U << 4) | (2U << 6));
+    GPIOA_AFRL  &= ~((0xFU << 8) | (0xFU << 12));
+    GPIOA_AFRL  |=  ((7U << 8) | (7U << 12));
 
-    /* 3. Set 115200 baud @ 16 MHz HSI and enable UE (bit 13) + TE (bit 3) */
+    /* 3. Set 115200 baud @ 16 MHz HSI and enable UE (13) + TE (3) + RE (2) */
     USART2_BRR = 139U;
-    USART2_CR1 = (1U << 13) | (1U << 3);
+    USART2_CR1 = (1U << 13) | (1U << 3) | (1U << 2);
 }
 
 void uart_putc(char c) {
@@ -38,4 +38,19 @@ void uart_puts(const char *s) {
         uart_putc(*s++);
     }
     while (!(USART2_SR & (1U << 6))) {} /* Wait for TC (Transmission Complete) */
+}
+
+uint8_t uart_getc(void) {
+    while (!(USART2_SR & (1U << 5))) {} /* Wait for RXNE (Read Data Register Not Empty) */
+    return (uint8_t)(USART2_DR & 0xFFU);
+}
+
+int uart_getc_timeout(uint8_t *out, uint32_t loops) {
+    while (loops--) {
+        if (USART2_SR & (1U << 5)) {    /* RXNE set */
+            *out = (uint8_t)(USART2_DR & 0xFFU);
+            return 0;
+        }
+    }
+    return -1;
 }

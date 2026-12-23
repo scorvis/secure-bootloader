@@ -10,8 +10,8 @@ LDFLAGS_APP = -T app/app.ld -nostdlib -Wl,--gc-sections
 
 all: bootloader.bin app.bin
 
-bootloader.elf: bootloader/startup.s bootloader/main.c bootloader/uart.c common/sha256.c common/monocypher-ed25519.c common/monocypher.c bootloader/bootloader.ld
-	$(CC) $(CFLAGS) bootloader/startup.s bootloader/main.c bootloader/uart.c common/sha256.c common/monocypher-ed25519.c common/monocypher.c $(LDFLAGS_BL) -o $@
+bootloader.elf: bootloader/startup.s bootloader/main.c bootloader/uart.c bootloader/flash.c common/sha256.c common/monocypher-ed25519.c common/monocypher.c bootloader/bootloader.ld
+	$(CC) $(CFLAGS) bootloader/startup.s bootloader/main.c bootloader/uart.c bootloader/flash.c common/sha256.c common/monocypher-ed25519.c common/monocypher.c $(LDFLAGS_BL) -o $@
 
 bootloader.bin: bootloader.elf
 	$(OBJCOPY) -O binary $< $@
