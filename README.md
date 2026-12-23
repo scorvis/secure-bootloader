@@ -8,11 +8,11 @@ This secure bootloader covers the complete end-to-end boot and update lifecycle:
 
 ## Features
 
-- **Bare-Metal Bootloader & Application Handoff:** Built directly against hardware registers with zero vendor HAL libraries. On reset, the bootloader validates the target image header, disables SysTick, relocates the vector table (`SCB->VTOR`), updates the Main Stack Pointer (`MSP`), and jumps cleanly to the application's reset handler.
-- **Cryptographic Image Verification:** Before booting any application, the bootloader computes a **SHA-256** digest of the firmware payload to detect corruption or tampering, then verifies an **Ed25519 (RFC 8032)** digital signature against the embedded public key using Monocypher to ensure firmware authenticity.
-- **Over-the-Wire UART Firmware Updates:** After the bootloader is flashed once, new signed images can be pushed over **USART2** using a custom Python host flasher (`tools/uart_flasher.py`). Firmware is transmitted in 256-byte chunks with per-chunk `K`-ACK handshaking, eliminating the need for an ST-LINK programmer during updates.
-- **Monotonic Anti-Rollback Protection:** A dedicated Flash metadata sector (**Sector 4**) stores the highest verified firmware version (`min_version`). Even if an attack replays a legitimately signed older binary, the bootloader rejects it during header validation to prevent downgrade attacks.
-- **Dual-Slot A/B Booting & Automatic Fallback:** Updates never overwrite the running application—instead, they are written to the *inactive* slot (ping-ponging between **Slot A** and **Slot B**). Newly flashed firmware boots in a `STATE_PENDING` trial state; if validation fails or the device resets 3 times (`boot_attempts >= 3`) without confirming health, the bootloader automatically falls back to the previous known-good slot.
+- **Bare-Metal Boot & Handoff:** Zero-HAL, register-level bootloader that validates the image header, disables SysTick, relocates `SCB->VTOR`, sets `MSP`, and jumps to the app.
+- **Cryptographic Verification:** Checks payload integrity with **SHA-256** and authenticity with **Ed25519** signatures (Monocypher) before booting.
+- **UART Firmware Updates:** Pushes signed images over **USART2** in 256-byte chunks with `K`-ACK handshaking via `tools/uart_flasher.py`—no ST-LINK needed.
+- **Anti-Rollback Protection:** Tracks the highest verified version (`min_version`) in **Sector 4** to reject validly signed older binaries.
+- **Dual-Slot A/B & Auto-Rollback:** Writes updates to the inactive slot (A/B ping-pong) as `STATE_PENDING`; automatically falls back to the previous slot if validation fails or resets hit `3` unconfirmed boots.
 ---
 
 ## Hardware & Toolchain
