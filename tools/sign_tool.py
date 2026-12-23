@@ -1,6 +1,7 @@
 import hashlib
 import struct
 import sys
+from cryptography.hazmat.primitives import serialization
 
 MAGIC = 0x424F4F54  # "BOOT"
 HEADER_SIZE = 128
@@ -17,10 +18,19 @@ def main():
     with open(in_path, "rb") as f:
         app_data = f.read()
 
+    
+
     image_size = len(app_data)
     entry_addr = 0x08020080
     sha256 = hashlib.sha256(app_data).digest()
-    signature = b"\x00" * 64   # Placeholder until Ed25519 step
+    # Load private key
+    with open("keys/ed25519_private.pem", "rb") as f:
+        priv_key = serialization.load_pem_private_key(f.read(), password=None)
+
+    # Sign the 32-byte SHA-256 digest -> produces exact 64-byte signature
+    signature = priv_key.sign(sha256)
+    assert len(signature) == 64
+    signature = signature
     reserved = b"\x00" * 16
 
     header = struct.pack(

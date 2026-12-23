@@ -1,6 +1,10 @@
 #include "fw_header.h"
 #include "sha256.h"
 #include <stdint.h>
+#include "pubkey.h"
+#include "monocypher.h"
+#include "monocypher-ed25519.h" 
+#include <stddef.h>
 
 #define SLOT_A_HEADER_ADDR  0x08020000U
 #define SLOT_A_APP_ADDR     (SLOT_A_HEADER_ADDR + FW_HEADER_SIZE)  /* 0x08020080 */
@@ -18,6 +22,14 @@ extern void uart_init(void);
 extern void uart_puts(const char *s);
 
 typedef void (*pFunction)(void);
+
+void *memset(void *dst, int val, size_t len) {
+    unsigned char *p = (unsigned char *)dst;
+    while (len--) {
+        *p++ = (unsigned char)val;
+    }
+    return dst;
+}
 
 static int validate_header(const fw_header_t *hdr) {
     if (hdr->magic != FW_HEADER_MAGIC) {
@@ -47,6 +59,21 @@ static int validate_header(const fw_header_t *hdr) {
     }
 
     uart_puts("[BL] SHA-256 OK!\r\n");
+
+    /* Verify Ed25519 signature over the 32-byte SHA-256 digest */
+    int sig_ok = crypto_ed25519_check(
+        hdr->signature,
+        BL_ED25519_PUBKEY,
+        calc_hash,
+        32U
+    );
+
+    if (sig_ok != 0) {
+        uart_puts("[BL] ERROR: Invalid Ed25519 signature!\r\n");
+        return 0;
+    }
+
+    uart_puts("[BL] Ed25519 signature OK!\r\n");
 
     return 1;
 }

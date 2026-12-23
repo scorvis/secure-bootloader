@@ -4,3 +4,4 @@
 *.hex
 *.map
 __pycache__/
+keys/
