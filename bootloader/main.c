@@ -1,4 +1,5 @@
 #include "fw_header.h"
+#include "sha256.h"
 #include <stdint.h>
 
 #define SLOT_A_HEADER_ADDR  0x08020000U
@@ -33,6 +34,19 @@ static int validate_header(const fw_header_t *hdr) {
         uart_puts("[BL] ERROR: Entry address mismatch!\r\n");
         return 0;
     }
+
+    uint8_t calc_hash[32];
+    const uint8_t *app_bytes = (const uint8_t *)SLOT_A_APP_ADDR;
+    sha256_compute(app_bytes, hdr->image_size, calc_hash);
+
+    for (uint32_t i = 0; i < 32U; ++i) {
+        if (calc_hash[i] != hdr->sha256[i]) {
+            uart_puts("[BL] ERROR: SHA-256 mismatch!\r\n");
+            return 0;
+        }
+    }
+
+    uart_puts("[BL] SHA-256 OK!\r\n");
 
     return 1;
 }

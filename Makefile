@@ -2,7 +2,7 @@ CC      = arm-none-eabi-gcc
 OBJCOPY = arm-none-eabi-objcopy
 OBJDUMP = arm-none-eabi-objdump
 
-CFLAGS  = -mcpu=cortex-m4 -mthumb -O2 -Wall -Wextra -ffreestanding -nostdlib -g -Icommon -Ibootloader
+CFLAGS  = -mcpu=cortex-m4 -mthumb -O2 -Wall -Wextra -ffreestanding -nostdlib -g -Icommon -Ibootloader 
 LDFLAGS_BL  = -T bootloader/bootloader.ld -nostdlib -Wl,--gc-sections
 LDFLAGS_APP = -T app/app.ld -nostdlib -Wl,--gc-sections
 
@@ -10,8 +10,8 @@ LDFLAGS_APP = -T app/app.ld -nostdlib -Wl,--gc-sections
 
 all: bootloader.bin app.bin
 
-bootloader.elf: bootloader/startup.s bootloader/main.c bootloader/uart.c bootloader/bootloader.ld
-	$(CC) $(CFLAGS) bootloader/startup.s bootloader/main.c bootloader/uart.c $(LDFLAGS_BL) -o $@
+bootloader.elf: bootloader/startup.s bootloader/main.c bootloader/uart.c common/sha256.c bootloader/bootloader.ld
+	$(CC) $(CFLAGS) bootloader/startup.s bootloader/main.c bootloader/uart.c common/sha256.c $(LDFLAGS_BL) -o $@
 
 bootloader.bin: bootloader.elf
 	$(OBJCOPY) -O binary $< $@
