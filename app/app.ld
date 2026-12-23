@@ -2,7 +2,7 @@ ENTRY(Reset_Handler)
 
 MEMORY
 {
-    FLASH (rx)  : ORIGIN = 0x08020000, LENGTH = 128K
+    FLASH (rx)  : ORIGIN = 0x08020080, LENGTH = 128K - 128
     RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 128K
 }
 
