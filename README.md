@@ -52,14 +52,6 @@ python3 tools/sign_tool.py app.bin app_signed.bin 1
 - `bootloader.bin` → `0x08000000`
 - `app_signed.bin` → `0x08020000`
 
-Press **B2 Reset** and open UART at **115200 baud**:
-```text
-[BL] Bootloader started!
-[BL] SHA-256 OK!
-[BL] Ed25519 signature OK!
-[BL] Header valid! Jumping to Slot A (0x08020080)...
-[APP] Hello from Slot A (0x08020000)!
-```
 
 ## Security Tamper Tests
 Generate both negative test images:
